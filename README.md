@@ -1,0 +1,2 @@
+# POD23S2C21920163_MLOPS_WEEKLY_ASSIGNMENT
+MLOps Weekly assignment by Shubhashish Biswas 21f1001460
