@@ -1,2 +1,7 @@
-# POD23S2C21920163_MLOPS_WEEKLY_ASSIGNMENT
-MLOps Weekly assignment by Shubhashish Biswas 21f1001460
+# Graded Assignment Week-1 resources
+
+Packages useful for successful execution of the Graded Assignment
+- google-cloud-storage
+- scikit-learn
+- pandas
+- joblib
