@@ -3,3 +3,4 @@
     remote = gcs_remote
 ['remote "gcs_remote"']
     url = gs://bucket_dsai_1/dvc-store
+    credentialpath = ..
