@@ -1,0 +1,5 @@
+outs:
+- md5: 743f7d0f29d980879b647b40ccc20982
+  size: 457
+  hash: md5
+  path: metrics.txt
