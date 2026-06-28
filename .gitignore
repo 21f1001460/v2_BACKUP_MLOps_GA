@@ -1,0 +1,14 @@
+# DVC-tracked files — use `dvc checkout` to restore
+data/train.csv
+data/eval.csv
+model/model.joblib
+model/metrics.txt
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Local artifacts folder (Week 1 artefact)
+artifacts/
+last_run_timestamp.txt
