@@ -5,12 +5,12 @@ from feast.types import Float32, String
 
 # ── Data Source ───────────────────────────────────────────────────────────────
 # Feast FileSource requires Parquet in this version (not CSV).
+
 iris_source = FileSource(
     path="data/iris_data_adapted_for_feast.parquet",
-    event_timestamp_column="event_timestamp",
+    timestamp_field="event_timestamp",
     created_timestamp_column="created_timestamp",
 )
-
 # ── Entity ────────────────────────────────────────────────────────────────────
 iris_entity = Entity(
     name="iris_id",
