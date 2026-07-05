@@ -1,7 +1,7 @@
 """iris_features.py — Feast feature definitions for IRIS MLOps pipeline."""
 from datetime import timedelta
-from feast import Entity, Feature, FeatureView, FileSource, FeatureService
-from feast.value_type import ValueType
+from feast import Entity, FeatureView, FileSource, FeatureService, Field
+from feast.types import Float32, String
 
 # ── Data Source ───────────────────────────────────────────────────────────────
 iris_source = FileSource(
@@ -13,21 +13,20 @@ iris_source = FileSource(
 # ── Entity ────────────────────────────────────────────────────────────────────
 iris_entity = Entity(
     name="iris_id",
-    value_type=ValueType.INT64,
     description="Unique identifier for an iris sample group",
 )
 
 # ── Feature View ──────────────────────────────────────────────────────────────
 iris_feature_view = FeatureView(
     name="iris_features",
-    entities=["iris_id"],
+    entities=[iris_entity],
     ttl=timedelta(days=30),
-    features=[
-        Feature(name="sepal_length", dtype=ValueType.FLOAT),
-        Feature(name="sepal_width",  dtype=ValueType.FLOAT),
-        Feature(name="petal_length", dtype=ValueType.FLOAT),
-        Feature(name="petal_width",  dtype=ValueType.FLOAT),
-        Feature(name="species",      dtype=ValueType.STRING),
+    schema=[
+        Field(name="sepal_length", dtype=Float32),
+        Field(name="sepal_width",  dtype=Float32),
+        Field(name="petal_length", dtype=Float32),
+        Field(name="petal_width",  dtype=Float32),
+        Field(name="species",      dtype=String),
     ],
     source=iris_source,
 )
