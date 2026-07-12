@@ -1,0 +1,7 @@
+scikit-learn
+pandas
+joblib
+numpy
+dvc[gs]
+pytest
+pytest-cov

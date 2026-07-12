@@ -1,0 +1,82 @@
+name: IRIS Pipeline CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+
+jobs:
+  test-and-report:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Set up CML
+        uses: iterative/setup-cml@v2
+
+      - name: Authenticate to Google Cloud
+        run: |
+          echo "$GCP_SA_KEY" > /tmp/sa_key.json
+          echo "GOOGLE_APPLICATION_CREDENTIALS=/tmp/sa_key.json" >> $GITHUB_ENV
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+
+      - name: DVC pull
+        run: dvc pull
+
+      - name: Run pytest
+        run: |
+          python -m pytest tests/ -v --tb=short -p no:warnings 2>&1 | tee pytest_output.txt
+
+      - name: Generate metrics
+        if: always()
+        run: |
+          python - << 'EOF'
+          import pandas as pd, joblib
+          from sklearn.metrics import accuracy_score, precision_score, recall_score, classification_report
+          eval_df = pd.read_csv("data/eval.csv")
+          model   = joblib.load("model/model.joblib")
+          FEAT    = ["sepal_length","sepal_width","petal_length","petal_width"]
+          preds   = model.predict(eval_df[FEAT])
+          acc     = accuracy_score(eval_df["species"], preds)
+          prec    = precision_score(eval_df["species"], preds, average="weighted", zero_division=0)
+          rec     = recall_score(eval_df["species"], preds, average="weighted", zero_division=0)
+          report  = classification_report(eval_df["species"], preds)
+          with open("metrics.txt", "w") as f:
+              f.write("Accuracy  : " + str(round(acc,4)) + "\n")
+              f.write("Precision : " + str(round(prec,4)) + "\n")
+              f.write("Recall    : " + str(round(rec,4)) + "\n\n")
+              f.write("Classification Report:\n" + report)
+          print(open("metrics.txt").read())
+          EOF
+
+      - name: Publish CML report
+        if: always()
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "## IRIS Pipeline CI Report" >> report.md
+          echo "" >> report.md
+          echo "### Test Results" >> report.md
+          echo "\`\`\`" >> report.md
+          cat pytest_output.txt >> report.md
+          echo "\`\`\`" >> report.md
+          echo "" >> report.md
+          echo "### Model Evaluation Metrics" >> report.md
+          echo "\`\`\`" >> report.md
+          cat metrics.txt >> report.md
+          echo "\`\`\`" >> report.md
+          cml comment create report.md
