@@ -1,4 +1,4 @@
-name: IRIS Pipeline CI
+name: IRIS Pipeline CI (Week 5 — MLflow)
 
 on:
   push:
@@ -34,8 +34,19 @@ jobs:
         env:
           GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
 
-      - name: DVC pull
-        run: dvc pull
+      - name: DVC pull (data only)
+        run: dvc pull data/
+
+      - name: Fetch model from MLflow Registry
+        run: |
+          python - << 'EOF'
+          import mlflow.sklearn, joblib, os
+          mlflow.set_tracking_uri("sqlite:///" + os.path.join(os.getcwd(), "mlflow.db"))
+          model = mlflow.sklearn.load_model("models:/iris_decision_tree/latest")
+          os.makedirs("model", exist_ok=True)
+          joblib.dump(model, "model/model.joblib")
+          print("Model fetched from MLflow registry ✅")
+          EOF
 
       - name: Run pytest
         run: |
@@ -68,14 +79,14 @@ jobs:
         env:
           REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          echo "## IRIS Pipeline CI Report" >> report.md
+          echo "## IRIS Pipeline CI Report (Week 5 — MLflow)" >> report.md
           echo "" >> report.md
           echo "### Test Results" >> report.md
           echo "\`\`\`" >> report.md
           cat pytest_output.txt >> report.md
           echo "\`\`\`" >> report.md
           echo "" >> report.md
-          echo "### Model Evaluation Metrics" >> report.md
+          echo "### Model Metrics (from MLflow Registry)" >> report.md
           echo "\`\`\`" >> report.md
           cat metrics.txt >> report.md
           echo "\`\`\`" >> report.md

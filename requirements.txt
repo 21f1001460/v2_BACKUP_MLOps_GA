@@ -1,7 +1,8 @@
 scikit-learn
 pandas
-joblib
 numpy
+joblib
+mlflow
 dvc[gs]
 pytest
 pytest-cov
