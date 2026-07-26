@@ -25,12 +25,20 @@ def health():
 def predict(features: IrisFeatures):
     if model is None:
         raise HTTPException(status_code=503, detail="Model not loaded")
-    X = np.array([[features.sepal_length, features.sepal_width,
-                   features.petal_length, features.petal_width]])
-    pred  = model.predict(X)[0]
-    proba = model.predict_proba(X)[0]
-    probs = {cls: round(float(p), 4) for cls, p in zip(model.classes_, proba)}
-    return {"predicted_species": pred, "probabilities": probs}
+    try:
+        X    = np.array([[features.sepal_length, features.sepal_width,
+                          features.petal_length, features.petal_width]])
+        pred = model.predict(X)[0]
+        try:
+            proba = model.predict_proba(X)[0]
+            probs = {cls: round(float(p), 4)
+                     for cls, p in zip(model.classes_, proba)}
+        except Exception:
+            probs = {cls: 1.0 if cls == pred else 0.0
+                     for cls in model.classes_}
+        return {"predicted_species": pred, "probabilities": probs}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 @app.get("/")
 def root():
