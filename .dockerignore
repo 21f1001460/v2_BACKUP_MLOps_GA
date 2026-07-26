@@ -1,0 +1,14 @@
+.git/
+.gitignore
+.dvc/
+*.dvc
+mlruns/
+mlflow.db
+mlartifacts/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+tests/
+*.ipynb
+feature_repo/
+README*.md
