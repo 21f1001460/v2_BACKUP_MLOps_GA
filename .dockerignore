@@ -12,3 +12,4 @@ tests/
 *.ipynb
 feature_repo/
 README*.md
+# Note: model/model.joblib is NOT excluded — Docker needs it
