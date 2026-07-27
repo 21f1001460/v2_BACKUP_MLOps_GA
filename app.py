@@ -1,14 +1,19 @@
+"""app.py — IRIS inference API served via FastAPI."""
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-import joblib, numpy as np, os
+import joblib
+import numpy as np
+import os
 
 app = FastAPI(title="IRIS Inference API", version="1.0")
+
 MODEL_PATH = os.getenv("MODEL_PATH", "model/model.joblib")
 try:
     model = joblib.load(MODEL_PATH)
-    print(f"Model loaded: {model.classes_}")
+    print(f"Model loaded from {MODEL_PATH}")
+    print(f"Classes: {model.classes_}")
 except Exception as e:
-    print(f"WARNING: {e}")
+    print(f"WARNING: Could not load model: {e}")
     model = None
 
 class IrisFeatures(BaseModel):
@@ -17,29 +22,29 @@ class IrisFeatures(BaseModel):
     petal_length: float
     petal_width: float
 
+class PredictionResponse(BaseModel):
+    predicted_species: str
+    probabilities: dict
+
 @app.get("/health")
 def health():
     return {"status": "ok", "model_loaded": model is not None}
 
-@app.post("/predict")
+@app.post("/predict", response_model=PredictionResponse)
 def predict(features: IrisFeatures):
     if model is None:
         raise HTTPException(status_code=503, detail="Model not loaded")
-    try:
-        X    = np.array([[features.sepal_length, features.sepal_width,
-                          features.petal_length, features.petal_width]])
-        pred = model.predict(X)[0]
-        try:
-            proba = model.predict_proba(X)[0]
-            probs = {cls: round(float(p), 4)
-                     for cls, p in zip(model.classes_, proba)}
-        except Exception:
-            probs = {cls: 1.0 if cls == pred else 0.0
-                     for cls in model.classes_}
-        return {"predicted_species": pred, "probabilities": probs}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    X = np.array([[features.sepal_length, features.sepal_width,
+                   features.petal_length, features.petal_width]])
+    prediction = model.predict(X)[0]
+    proba      = model.predict_proba(X)[0]
+    probs      = {cls: round(float(p), 4)
+                  for cls, p in zip(model.classes_, proba)}
+    return PredictionResponse(
+        predicted_species=prediction,
+        probabilities=probs
+    )
 
 @app.get("/")
 def root():
-    return {"message": "IRIS Inference API", "docs": "/docs"}
+    return {"message": "IRIS Inference API", "docs": "/docs", "predict": "/predict"}
