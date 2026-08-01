@@ -9,6 +9,9 @@ on:
 jobs:
   test-and-report:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write       # needed to post commit comments (push events)
+      pull-requests: write  # needed to post PR comments (PR events)
 
     steps:
       - name: Checkout repository
